@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ThreatLens-Lite — Cyber Threat Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #090d13;
+    --panel: #121822;
+    --panel-2: #0c1119;
+    --border: #212b38;
+    --text: #e6edf3;
+    --muted: #7c8a9c;
+    --accent: #22d3c8;
+    --accent-2: #4f8cff;
+    --warn: #f2b134;
+    --danger: #ef4444;
+    --safe: #22c55e;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Inter', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 15% 0%, rgba(34,211,200,0.08), transparent 45%),
+      radial-gradient(circle at 85% 10%, rgba(79,140,255,0.06), transparent 40%),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    min-height:100vh;
+  }
+
+  /* ---- header ---- */
+  header{
+    border-bottom:1px solid var(--border);
+    padding:16px 32px;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand-icon{
+    width:34px;height:34px;border-radius:9px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    display:flex;align-items:center;justify-content:center;font-size:16px;
+  }
+  .brand-name{font-weight:800;font-size:17px;letter-spacing:-0.2px;}
+  .brand-name span{color:var(--accent);}
+  .header-right{display:flex;align-items:center;gap:10px;}
+  .badge{
+    font-family:var(--mono);font-size:11px;color:var(--muted);
+    border:1px solid var(--border);padding:5px 10px;border-radius:20px;
+  }
+
+  /* ---- hero ---- */
+  .hero{max-width:900px;margin:0 auto;padding:56px 32px 8px;text-align:left;}
+  .hero h1{
+    font-size:38px;font-weight:800;letter-spacing:-1px;line-height:1.15;margin:0 0 12px;
+  }
+  .hero p{color:var(--muted);font-size:15px;margin:0;}
+  .hero p b{color:var(--text);font-weight:600;}
+
+  main{max-width:900px;margin:0 auto;padding:28px 32px 60px;}
+
+  /* ---- pill tabs ---- */
+  .tabs{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap;}
+  .tab{
+    font-family:var(--sans);font-weight:600;font-size:13.5px;
+    padding:10px 18px;border-radius:10px;
+    background:var(--panel-2);color:var(--muted);
+    border:1px solid var(--border);cursor:pointer;
+    display:flex;align-items:center;gap:7px;
+    transition:all .15s ease;
+  }
+  .tab.active{background:var(--panel);color:var(--text);border-color:var(--accent);box-shadow:0 0 0 1px rgba(34,211,200,0.25);}
+
+  /* ---- input panel ---- */
+  .panel{
+    background:var(--panel);border:1px solid var(--border);border-radius:14px;
+    padding:26px;display:none;
+  }
+  .panel.active{display:block;}
+  label{
+    display:block;font-family:var(--mono);font-size:11px;color:var(--muted);
+    margin-bottom:8px;text-transform:uppercase;letter-spacing:0.6px;
+  }
+  input[type=text], textarea{
+    width:100%;background:var(--panel-2);border:1px solid var(--border);border-radius:8px;
+    color:var(--text);font-family:var(--mono);font-size:14px;padding:13px 14px;resize:vertical;
+  }
+  textarea{min-height:150px;}
+  input[type=text]:focus, textarea:focus{outline:2px solid var(--accent);outline-offset:1px;}
+  .row-between{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:16px;}
+  button.primary{
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    color:#04121a;border:none;font-family:var(--sans);font-weight:700;font-size:13.5px;
+    padding:12px 24px;border-radius:9px;cursor:pointer;transition:transform .1s ease, opacity .1s ease;
+  }
+  button.primary:hover{transform:translateY(-1px);}
+  button.primary:disabled{opacity:0.5;cursor:wait;transform:none;}
+  .hint{font-family:var(--mono);font-size:11px;color:var(--muted);}
+
+  /* ---- results ---- */
+  .result{margin-top:26px;display:none;}
+
+  .verdict-card{
+    border-radius:14px;padding:20px 24px;display:flex;align-items:center;gap:18px;
+    border:1px solid; margin-bottom:16px;
+  }
+  .verdict-card .icon{font-size:32px;line-height:1;}
+  .verdict-card .info{flex:1;}
+  .verdict-card .label{font-size:20px;font-weight:800;letter-spacing:-0.3px;}
+  .verdict-card .sub{color:var(--muted);font-size:12.5px;margin-top:2px;font-family:var(--mono);}
+  .verdict-card .confidence{text-align:right;}
+  .verdict-card .confidence .num{font-size:26px;font-weight:800;}
+  .verdict-card .confidence .num-label{font-size:11px;color:var(--muted);font-family:var(--mono);}
+
+  .sev-safe{background:rgba(34,197,94,0.08);border-color:rgba(34,197,94,0.4);}
+  .sev-safe .label,.sev-safe .num{color:var(--safe);}
+  .sev-warn{background:rgba(242,177,52,0.08);border-color:rgba(242,177,52,0.4);}
+  .sev-warn .label,.sev-warn .num{color:var(--warn);}
+  .sev-danger{background:rgba(239,68,68,0.08);border-color:rgba(239,68,68,0.45);}
+  .sev-danger .label,.sev-danger .num{color:var(--danger);}
+
+  .meter-row{display:flex;align-items:center;gap:12px;margin-bottom:22px;}
+  .meter-label{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap;}
+  .meter{flex:1;height:9px;background:var(--panel-2);border:1px solid var(--border);border-radius:5px;overflow:hidden;}
+  .meter-fill{height:100%;border-radius:5px;transition:width .6s cubic-bezier(.2,.8,.2,1);}
+  .meter-pct{font-family:var(--mono);font-size:12px;font-weight:700;}
+
+  .stat-row{display:grid;grid-template-columns:repeat(auto-fit, minmax(140px,1fr));gap:10px;margin-bottom:22px;}
+  .stat-card{
+    background:var(--panel-2);border:1px solid var(--border);border-radius:10px;
+    padding:14px 16px;text-align:center;
+  }
+  .stat-card .num{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--accent);}
+  .stat-card .lbl{font-size:11px;color:var(--muted);margin-top:3px;}
+
+  .findings{list-style:none;padding:0;margin:0 0 18px;display:flex;flex-direction:column;gap:9px;}
+  .finding{
+    background:var(--panel-2);border:1px solid var(--border);border-left:3px solid var(--accent-2);
+    border-radius:6px;padding:11px 14px;font-size:13px;
+  }
+  .finding .cat{font-family:var(--sans);font-weight:700;font-size:12.5px;color:var(--text);display:block;margin-bottom:3px;}
+  .finding .ex{color:var(--muted);font-family:var(--mono);font-size:11px;margin-top:6px;word-break:break-all;}
+
+  .action-row{display:flex;gap:10px;align-items:center;}
+  button.ghost{
+    background:transparent;border:1px solid var(--border);color:var(--text);
+    font-family:var(--sans);font-weight:600;font-size:12.5px;padding:9px 16px;
+    border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:6px;
+  }
+  button.ghost:hover{border-color:var(--accent);color:var(--accent);}
+  button.ghost:disabled{opacity:0.5;cursor:wait;}
+
+  .error-box{
+    background:rgba(239,68,68,0.08);border:1px solid var(--danger);color:#ff8a8a;
+    font-family:var(--mono);font-size:13px;padding:13px 15px;border-radius:8px;margin-top:16px;
+  }
+
+  footer{text-align:center;padding:34px;font-family:var(--mono);font-size:11px;color:var(--muted);}
+  @media (max-width:600px){.hero h1{font-size:28px;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">🔍</div>
+    <div class="brand-name">Threat<span>Lens</span>-Lite</div>
+  </div>
+  <div class="header-right">
+    <span class="badge">v1.0</span>
+    <span class="badge">Cyber Threat Intelligence</span>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Analyze suspicious URLs, emails &amp; file hashes</h1>
+  <p><b>ML phishing detection</b> · <b>Email triage</b> · <b>VirusTotal lookups</b> — runs locally, no data leaves your machine except optional hash lookups.</p>
+</div>
+
+<main>
+  <div class="tabs">
+    <div class="tab active" data-tab="url">🔗 URL / Domain</div>
+    <div class="tab" data-tab="email">📧 Email</div>
+    <div class="tab" data-tab="hash">🦠 File Hash</div>
+  </div>
+
+  <!-- URL SCANNER -->
+  <section class="panel active" id="panel-url">
+    <label for="url-input">Paste a suspicious URL</label>
+    <input type="text" id="url-input" placeholder="http://example-secure-login.xyz/verify">
+    <div class="row-between">
+      <button class="primary" id="url-btn" onclick="scanUrl()">Analyze URL</button>
+      <span class="hint">20-feature lexical scan · offline · ML model</span>
+    </div>
+    <div class="result" id="url-result"></div>
+  </section>
+
+  <!-- EMAIL ANALYZER -->
+  <section class="panel" id="panel-email">
+    <label for="email-input">Paste full email (headers + body optional)</label>
+    <textarea id="email-input" placeholder="From: security@paypa1-support.com&#10;Subject: Urgent: verify your account&#10;&#10;Dear Customer, your account will be suspended..."></textarea>
+    <div class="row-between">
+      <button class="primary" id="email-btn" onclick="analyzeEmail()">Analyze Email</button>
+      <span class="hint">Paste headers too for spoofing checks</span>
+    </div>
+    <div class="result" id="email-result"></div>
+  </section>
+
+  <!-- HASH CHECKER -->
+  <section class="panel" id="panel-hash">
+    <label for="hash-input">MD5 / SHA1 / SHA256 file hash</label>
+    <input type="text" id="hash-input" placeholder="e.g. 44d88612fea8a8f36de82e1278abb02f">
+    <div class="row-between">
+      <button class="primary" id="hash-btn" onclick="checkHash()">Check VirusTotal</button>
+      <span class="hint">Needs VT_API_KEY on the server — free tier</span>
+    </div>
+    <div class="result" id="hash-result"></div>
+  </section>
+</main>
+
+<footer>ThreatLens-Lite — educational / portfolio project. Not for production incident response.</footer>
+
+<script>
+let lastUrlResult = null;
+let lastEmailResult = null;
+let lastEmailText = "";
+let lastHashResult = null;
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+function severityClass(verdict){
+  const bad = ['Malicious','Likely Phishing'];
+  const mid = ['Suspicious'];
+  if (bad.includes(verdict)) return 'sev-danger';
+  if (mid.includes(verdict)) return 'sev-warn';
+  return 'sev-safe';
+}
+function severityIcon(verdict){
+  const bad = ['Malicious','Likely Phishing'];
+  const mid = ['Suspicious'];
+  if (bad.includes(verdict)) return '🚨';
+  if (mid.includes(verdict)) return '⚠️';
+  return '✅';
+}
+function meterColorVar(sev){
+  if (sev === 'sev-danger') return 'var(--danger)';
+  if (sev === 'sev-warn') return 'var(--warn)';
+  return 'var(--safe)';
+}
+
+function verdictCardHtml(verdict, score, sublabel, confLabel){
+  const sev = severityClass(verdict);
+  const icon = severityIcon(verdict);
+  return `
+    <div class="verdict-card ${sev}">
+      <div class="icon">${icon}</div>
+      <div class="info">
+        <div class="label">${verdict}</div>
+        <div class="sub">${sublabel}</div>
+      </div>
+      <div class="confidence">
+        <div class="num">${score}%</div>
+        <div class="num-label">${confLabel}</div>
+      </div>
+    </div>
+    <div class="meter-row">
+      <span class="meter-label">Risk Score</span>
+      <div class="meter"><div class="meter-fill" style="width:${score}%;background:${meterColorVar(sev)}"></div></div>
+      <span class="meter-pct" style="color:${meterColorVar(sev)}">${score}/100</span>
+    </div>`;
+}
+
+function statCardHtml(num, label){
+  return `<div class="stat-card"><div class="num">${num}</div><div class="lbl">${label}</div></div>`;
+}
+
+async function downloadReport(endpoint, payload, btn){
+  btn.disabled = true;
+  const original = btn.textContent;
+  btn.textContent = 'Generating...';
+  try{
+    const res = await fetch(endpoint, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    if(!res.ok){ throw new Error('Report generation failed'); }
+    const blob = await res.blob();
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = endpoint.split('/').pop() + '_report.pdf';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(url);
+  }catch(e){
+    alert('Could not generate report: ' + e);
+  }
+  btn.disabled = false;
+  btn.textContent = original;
+}
+
+async function scanUrl(){
+  const url = document.getElementById('url-input').value.trim();
+  const btn = document.getElementById('url-btn');
+  const box = document.getElementById('url-result');
+  if(!url) return;
+  btn.disabled = true; btn.textContent = 'Scanning...';
+  box.style.display = 'none';
+  try{
+    const res = await fetch('/api/scan-url', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({url})
+    });
+    const data = await res.json();
+    if(data.error){ box.innerHTML = `<div class="error-box">${data.error}</div>`; }
+    else{
+      lastUrlResult = data;
+      const flaggedCount = data.reasons.filter(r => r !== 'No strong phishing indicators detected').length;
+      box.innerHTML = `
+        ${verdictCardHtml(data.verdict, data.risk_score, data.url, data.engine === 'ml_model' ? 'ML Confidence' : 'Heuristic Score')}
+        <div class="stat-row">
+          ${statCardHtml(flaggedCount, 'Risk Signals')}
+          ${statCardHtml(Object.keys(data.features).length, 'Features Checked')}
+          ${statCardHtml(data.features.url_length, 'URL Length')}
+          ${statCardHtml(data.engine === 'ml_model' ? 'ML' : 'Rules', 'Engine')}
+        </div>
+        <ul class="findings">
+          ${data.reasons.map(r => `<li class="finding"><span class="cat">⚑ ${r}</span></li>`).join('')}
+        </ul>
+        <div class="action-row">
+          <button class="ghost" id="url-report-btn" onclick="downloadReport('/api/report/url', lastUrlResult, document.getElementById('url-report-btn'))">⬇ Download Report (PDF)</button>
+        </div>`;
+    }
+    box.style.display = 'block';
+  }catch(e){
+    box.innerHTML = `<div class="error-box">Request failed: ${e}</div>`;
+    box.style.display = 'block';
+  }
+  btn.disabled = false; btn.textContent = 'Analyze URL';
+}
+
+async function analyzeEmail(){
+  const text = document.getElementById('email-input').value.trim();
+  const btn = document.getElementById('email-btn');
+  const box = document.getElementById('email-result');
+  if(!text) return;
+  btn.disabled = true; btn.textContent = 'Analyzing...';
+  box.style.display = 'none';
+  try{
+    const res = await fetch('/api/analyze-email', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({text})
+    });
+    const data = await res.json();
+    if(data.error){ box.innerHTML = `<div class="error-box">${data.error}</div>`; }
+    else{
+      lastEmailResult = data;
+      lastEmailText = text;
+      box.innerHTML = `
+        ${verdictCardHtml(data.verdict, data.risk_score, `${data.url_count} link(s) detected in message`, 'Confidence')}
+        <div class="stat-row">
+          ${statCardHtml(data.findings.length, 'Indicator Types')}
+          ${statCardHtml(data.url_count, 'Links Found')}
+          ${statCardHtml(data.risk_score, 'Risk Score')}
+        </div>
+        <ul class="findings">
+          ${data.findings.map(f => `
+            <li class="finding">
+              <span class="cat">⚑ ${f.category}</span>
+              ${f.detail}
+              ${f.examples && f.examples.length ? `<div class="ex">${f.examples.join(' · ')}</div>` : ''}
+            </li>`).join('')}
+        </ul>
+        <div class="action-row">
+          <button class="ghost" id="email-report-btn" onclick="downloadReport('/api/report/email', {result: lastEmailResult, raw_text: lastEmailText}, document.getElementById('email-report-btn'))">⬇ Download Report (PDF)</button>
+        </div>`;
+    }
+    box.style.display = 'block';
+  }catch(e){
+    box.innerHTML = `<div class="error-box">Request failed: ${e}</div>`;
+    box.style.display = 'block';
+  }
+  btn.disabled = false; btn.textContent = 'Analyze Email';
+}
+
+async function checkHash(){
+  const hash = document.getElementById('hash-input').value.trim();
+  const btn = document.getElementById('hash-btn');
+  const box = document.getElementById('hash-result');
+  if(!hash) return;
+  btn.disabled = true; btn.textContent = 'Checking...';
+  box.style.display = 'none';
+  try{
+    const res = await fetch('/api/check-hash', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({hash})
+    });
+    const data = await res.json();
+    if(data.error){ box.innerHTML = `<div class="error-box">${data.error}</div>`; }
+    else{
+      lastHashResult = data;
+      if(!data.found){
+        box.innerHTML = `
+          ${verdictCardHtml(data.verdict, 0, data.hash, 'No AV data')}
+          <div class="finding">${data.detail}</div>
+          <div class="action-row" style="margin-top:16px;">
+            <button class="ghost" id="hash-report-btn" onclick="downloadReport('/api/report/hash', lastHashResult, document.getElementById('hash-report-btn'))">⬇ Download Report (PDF)</button>
+          </div>`;
+      } else {
+        box.innerHTML = `
+          ${verdictCardHtml(data.verdict, Math.round((data.malicious/(data.malicious+data.harmless+data.undetected+data.suspicious||1))*100), data.hash, data.detection_ratio + ' engines flagged')}
+          <div class="stat-row">
+            ${statCardHtml(data.malicious, 'Malicious')}
+            ${statCardHtml(data.suspicious, 'Suspicious')}
+            ${statCardHtml(data.harmless, 'Harmless')}
+            ${statCardHtml(data.undetected, 'Undetected')}
+          </div>
+          <ul class="findings">
+            <li class="finding"><span class="cat">File type</span>${data.file_type}</li>
+            ${data.file_names.length ? `<li class="finding"><span class="cat">Known filenames</span><div class="ex">${data.file_names.join(' · ')}</div></li>` : ''}
+            ${data.suggested_threat_label ? `<li class="finding"><span class="cat">Threat label</span>${data.suggested_threat_label}</li>` : ''}
+            <li class="finding"><span class="cat">First seen</span>${data.first_submission ? new Date(data.first_submission*1000).toDateString() : 'n/a'}</li>
+          </ul>
+          <div class="action-row">
+            <button class="ghost" id="hash-report-btn" onclick="downloadReport('/api/report/hash', lastHashResult, document.getElementById('hash-report-btn'))">⬇ Download Report (PDF)</button>
+          </div>`;
+      }
+    }
+    box.style.display = 'block';
+  }catch(e){
+    box.innerHTML = `<div class="error-box">Request failed: ${e}</div>`;
+    box.style.display = 'block';
+  }
+  btn.disabled = false; btn.textContent = 'Check VirusTotal';
+}
+</script>
+
+</body>
+</html>

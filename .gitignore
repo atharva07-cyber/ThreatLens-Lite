@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+*.egg-info/
+.DS_Store
+.env
+
+# Trained model artifacts (regenerate with train_model.py)
+model/*.joblib
+model/metrics.json
+
+# Generated dataset (regenerate with data/generate_sample_dataset.py)
+data/urls.csv
